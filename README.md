@@ -15,7 +15,7 @@ Turn an Android tablet into a digital picture frame. Pick photos from the device
 
 ## Requirements
 
-Android 5.0 (API 21) or newer. Designed for tablets, but it also runs on phones.
+Android 5.0 (API 21) or newer, up to Android 17 (API 37). Designed for tablets, but it also runs on phones.
 
 ## Usage
 
@@ -27,7 +27,7 @@ Press Back twice to exit.
 
 ## Build and install
 
-You need JDK 17 and the Android SDK (API 35). The easiest way is to open the project in [Android Studio](https://developer.android.com/studio) and press **Run**.
+You need JDK 17 or newer and the Android SDK (API 37). The easiest way is to open the project in [Android Studio](https://developer.android.com/studio) (Quail 4, 2026.1.4, or newer) and press **Run**.
 
 From the command line, set `ANDROID_HOME` to your Android SDK folder, connect a device with USB debugging enabled, and run:
 

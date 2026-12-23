@@ -16,6 +16,7 @@ import com.just4apps.picture.shared.BaseActivity
 import com.just4apps.picture.shared.ImageItem
 import com.just4apps.picture.shared.SelectableImageRecyclerViewAdapter
 import androidx.core.graphics.toColorInt
+import com.just4apps.picture.shared.utils.addSafeInsetsToPadding
 import com.just4apps.picture.shared.utils.hasFullImageAccess
 import com.just4apps.picture.shared.utils.hasImageAccess
 import com.just4apps.picture.shared.utils.imagePermissions
@@ -60,6 +61,7 @@ class SettingsActivity : BaseActivity() {
             return
         }
         setContentView(R.layout.activity_settings)
+        findViewById<View>(R.id.settingsRoot).addSafeInsetsToPadding()
 
         imageCountTextView = findViewById(R.id.recyclerViewTitle)
         btnMorePhotos = findViewById(R.id.btnMorePhotos)
@@ -136,14 +138,9 @@ class SettingsActivity : BaseActivity() {
         outState.putBoolean(STATE_CHOOSING_MORE_PHOTOS, isChoosingMorePhotos)
     }
 
-    override fun onBackAction() {
-        if (intent.getBooleanExtra(EXTRA_OPENED_FROM_SLIDE_SHOW, false)) {
-            // back to the slideshow without saving
-            finish()
-        } else {
-            super.onBackAction()
-        }
-    }
+    // when opened from the slideshow, Back returns to it without saving
+    override fun shouldConfirmExit(): Boolean =
+        !intent.getBooleanExtra(EXTRA_OPENED_FROM_SLIDE_SHOW, false)
 
     private fun updateUiSelectedImageCount() {
         val selectedImageCount = selectedIds?.size ?: 0

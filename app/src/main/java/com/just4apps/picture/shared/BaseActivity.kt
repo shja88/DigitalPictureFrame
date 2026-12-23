@@ -16,13 +16,16 @@ open class BaseActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         hideAllBars()
 
-        // Create and add a back-press callback that’s always enabled
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = onBackAction()
+        // When disabled, the system handles Back and can show its predictive back animation
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(shouldConfirmExit()) {
+            override fun handleOnBackPressed() = confirmExit()
         })
     }
 
-    protected open fun onBackAction() {
+    // Whether Back exits the app after a second press, instead of returning to the previous screen
+    protected open fun shouldConfirmExit(): Boolean = true
+
+    private fun confirmExit() {
         val currentTime = System.currentTimeMillis()
         if (currentTime - backPressedTime < backPressThreshold) {
             // User pressed back twice within threshold: exit

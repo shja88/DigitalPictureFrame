@@ -5,11 +5,14 @@ import android.app.AlertDialog
 import android.content.Context
 import android.os.CountDownTimer
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updateLayoutParams
 
 fun Activity.hideAllBars() {
     val windowInsetsController = WindowCompat.getInsetsController(
@@ -24,6 +27,42 @@ fun Activity.hideAllBars() {
         windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars())
         windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
         ViewCompat.onApplyWindowInsets(view!!, windowInsets)
+    }
+}
+
+// Since Android 15 the app always draws behind the camera cutout and the keyboard.
+// These keep a view clear of them. On older versions the system does it and the insets are 0.
+private fun View.onSafeInsetsChanged(update: (Insets) -> Unit) {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { _, windowInsets ->
+        update(windowInsets.getInsets(
+            WindowInsetsCompat.Type.systemBars()
+                or WindowInsetsCompat.Type.displayCutout()
+                or WindowInsetsCompat.Type.ime()
+        ))
+        windowInsets
+    }
+}
+
+fun View.addSafeInsetsToPadding() {
+    val left = paddingLeft
+    val top = paddingTop
+    val right = paddingRight
+    val bottom = paddingBottom
+    onSafeInsetsChanged {
+        setPadding(left + it.left, top + it.top, right + it.right, bottom + it.bottom)
+    }
+}
+
+fun View.addSafeInsetsToMargins() {
+    val params = layoutParams as ViewGroup.MarginLayoutParams
+    val left = params.leftMargin
+    val top = params.topMargin
+    val right = params.rightMargin
+    val bottom = params.bottomMargin
+    onSafeInsetsChanged {
+        updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            setMargins(left + it.left, top + it.top, right + it.right, bottom + it.bottom)
+        }
     }
 }
 

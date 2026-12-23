@@ -14,6 +14,7 @@ import com.just4apps.picture.KeyValueBl
 import com.just4apps.picture.MainActivity
 import com.just4apps.picture.R
 import com.just4apps.picture.SettingsActivity
+import com.just4apps.picture.shared.utils.addSafeInsetsToPadding
 import com.just4apps.picture.shared.utils.hasImageAccess
 import com.just4apps.picture.shared.utils.imagePermissions
 import com.just4apps.picture.shared.utils.okDialogBox
@@ -53,6 +54,7 @@ class PermissionActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_permission)
+        findViewById<View>(R.id.permissionRoot).addSafeInsetsToPadding()
         isNextActivityOpen = savedInstanceState?.getBoolean(STATE_NEXT_ACTIVITY_OPEN) ?: false
 
         // Button to request permission

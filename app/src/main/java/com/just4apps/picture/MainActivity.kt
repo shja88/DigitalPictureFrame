@@ -12,6 +12,7 @@ import androidx.viewpager.widget.ViewPager
 import com.just4apps.picture.KeyValueBl.Companion.IMAGES_URI_KEY
 import com.just4apps.picture.KeyValueBl.Companion.SECONDS_PER_IMAGE_KEY
 import com.just4apps.picture.shared.BaseActivity
+import com.just4apps.picture.shared.utils.addSafeInsetsToMargins
 import com.just4apps.picture.shared.utils.hasImageAccess
 import com.just4apps.picture.shared.utils.redirectToPermissionScreen
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +59,7 @@ class MainActivity : BaseActivity() {
 
         viewPager = findViewById(R.id.viewPager)
         overlayButton = findViewById(R.id.overlayButton)
+        overlayButton.addSafeInsetsToMargins()
 
         viewPager.setOnTouchListener { _, _ ->
             overlayButton.visibility = View.VISIBLE
