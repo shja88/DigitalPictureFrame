@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    tools:context=".MainActivity">
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/viewPager"
+        android:background="@android:color/black"
+        android:layout_width="match_parent"
+        android:contentDescription="Image"
+        android:layout_height="match_parent" />
+
+    <ImageButton
+        android:id="@+id/overlayButton"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="32dp"
+        android:alpha="0.75"
+        android:background="@null"
+        android:src="@drawable/settings"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        android:contentDescription="Settings"/>
+
+</RelativeLayout>

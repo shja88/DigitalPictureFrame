@@ -1,0 +1,40 @@
+package com.just4apps.picture
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.viewpager.widget.PagerAdapter
+import androidx.viewpager.widget.ViewPager
+import com.bumptech.glide.Glide
+
+class ViewPagerAdapter(private val context: Context, private val imageList: List<String>) : PagerAdapter() {
+
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view == `object`
+    }
+
+    override fun getCount(): Int {
+        return imageList.size
+    }
+
+    override fun instantiateItem(container: ViewGroup, position: Int): Any {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.pager_item, container, false)
+
+        val imageView = view.findViewById<ImageView>(R.id.imageView)
+        Glide.with(context).load(imageList[position]).into(imageView)
+
+        container.addView(view)
+
+        return view
+    }
+
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        val viewPager = container as ViewPager
+        val view = `object` as View
+        viewPager.removeView(view)
+    }
+}
+
