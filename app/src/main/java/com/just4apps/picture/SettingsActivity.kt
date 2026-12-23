@@ -91,9 +91,7 @@ class SettingsActivity : BaseActivity() {
         loadAllImages()
 
         edittextSeconds.addTextChangedListener {
-            val secondsString = edittextSeconds.text.toString()
-            val seconds = secondsString.toIntOrNull()
-            if (secondsString.isNotEmpty() && (seconds == null || seconds < KeyValueBl.MIN_SECONDS_PER_IMAGE)) {
+            if (!isValidSecondsInput(edittextSeconds.text.toString())) {
                 //not valid int or too small
                 btnSave.isEnabled = false
                 btnSave.isClickable = false
@@ -156,16 +154,14 @@ class SettingsActivity : BaseActivity() {
                 queryImageUris() to dbBl.getImagesUriList().toSet()
             }
             val ids = uris.map { ContentUris.parseId(it) }.toSet()
-            val currentSelection = selectedIds
-            val newSelection = if (currentSelection == null) {
-                val savedIds = uris.filter { it.toString() in savedUris }.map { ContentUris.parseId(it) }.toSet()
-                // without a saved selection, start with the images the user allowed individually
-                if (savedIds.isEmpty() && isPartialAccess) ids else savedIds
-            } else {
-                // keep the current selection and add the images the user has just allowed individually
-                val addedIds = if (isChoosingMorePhotos && isPartialAccess) ids - knownIds else emptySet()
-                (currentSelection + addedIds) intersect ids
-            }
+            val newSelection = updateSelection(
+                accessibleIds = ids,
+                savedIds = uris.filter { it.toString() in savedUris }.map { ContentUris.parseId(it) }.toSet(),
+                currentSelection = selectedIds,
+                knownIds = knownIds,
+                isPartialAccess = isPartialAccess,
+                isChoosingMorePhotos = isChoosingMorePhotos
+            )
             selectedIds = newSelection
             knownIds = ids
             if (isDoneChoosing) {

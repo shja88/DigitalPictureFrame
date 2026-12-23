@@ -124,14 +124,12 @@ class MainActivity : BaseActivity() {
             return
         }
         if (newImageList != imageList) {
-            val previousItem = viewPager.currentItem
-            val previousImage = imageList.getOrNull(previousItem)
+            val item = itemAfterReload(imageList, viewPager.currentItem, newImageList)
+            // a restored slideshow already has its position, keep it on the first load
+            val isFirstLoad = imageList.isEmpty()
             imageList = newImageList
             viewPager.adapter = ViewPagerAdapter(this, newImageList)
-            if (previousImage != null) {
-                // stay on the same image, or on its position if it's gone
-                val sameImage = newImageList.indexOf(previousImage)
-                val item = if (sameImage >= 0) sameImage else previousItem.coerceAtMost(newImageList.lastIndex)
+            if (!isFirstLoad) {
                 viewPager.setCurrentItem(item, false)
             }
         }

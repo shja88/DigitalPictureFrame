@@ -7,12 +7,15 @@ import android.os.CountDownTimer
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.ComponentActivity
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 
 fun Activity.hideAllBars() {
     val windowInsetsController = WindowCompat.getInsetsController(
@@ -73,35 +76,37 @@ fun Activity.hideKeyboard() {
     imm.hideSoftInputFromWindow(view.windowToken, 0)
 }
 
-fun Activity.okDialogBox(title: String, message: String, secondsToShow: Int) {
-    // hold a reference so the NeutralButton can cancel it
-    var countdown: CountDownTimer? = null
-
+fun ComponentActivity.okDialogBox(title: String, message: String, secondsToShow: Int) {
     // build & show the dialog
     val dialog = AlertDialog.Builder(this)
         .setTitle(title)
         .setMessage(message)
-        .setNeutralButton("OK (${secondsToShow}s)") { dlg, _ ->
-            countdown?.cancel()
-            dlg.dismiss()
-        }
+        .setNeutralButton("OK (${secondsToShow}s)", null)
         .create()
     dialog.show()
 
-    countdown = object : CountDownTimer(secondsToShow * 1000L, 1000) {
+    val countdown = object : CountDownTimer(secondsToShow * 1000L, 1000) {
         override fun onTick(millisUntilFinished: Long) {
             val secondsLeft = millisUntilFinished / 1000
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
                 ?.text = "OK (${secondsLeft+1}s)"
         }
         override fun onFinish() {
-            if (dialog.isShowing) {
-                dialog.dismiss()
-            }
+            dialog.dismiss()
         }
-    }.also { it.start() }
+    }.start()
+
+    // closing the dialog after its screen is gone would crash
+    val closeWithScreen = object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
+    }
+    lifecycle.addObserver(closeWithScreen)
+    dialog.setOnDismissListener {
+        countdown.cancel()
+        lifecycle.removeObserver(closeWithScreen)
+    }
 }
 
-fun Activity.okDialogBox(title: String, message: String) {
+fun ComponentActivity.okDialogBox(title: String, message: String) {
     okDialogBox(title, message, 6)
 }

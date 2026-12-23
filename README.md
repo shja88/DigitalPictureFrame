@@ -27,7 +27,7 @@ Press Back twice to exit.
 
 ## Build and install
 
-You need JDK 17 or newer and the Android SDK (API 37). The easiest way is to open the project in [Android Studio](https://developer.android.com/studio) (Quail 4, 2026.1.4, or newer) and press **Run**.
+You need JDK 17 or newer and the Android SDK (API 37). The easiest way is to open the project in [Android Studio](https://developer.android.com/studio) (Rabbit 2, 2026.2.2, or newer) and press **Run**.
 
 From the command line, set `ANDROID_HOME` to your Android SDK folder, connect a device with USB debugging enabled, and run:
 
@@ -40,6 +40,26 @@ sh ./gradlew installDebug
 On Windows, use `gradlew.bat installDebug` for the last step.
 
 To only build the APK, run `assembleDebug` instead. The result is in `app/build/outputs/apk/debug/`.
+
+## Tests
+
+Unit tests, no device needed:
+
+```bash
+sh ./gradlew testDebugUnitTest
+```
+
+On-device tests, with an emulator or a device connected:
+
+```bash
+sh ./gradlew connectedDebugAndroidTest
+```
+
+The on-device tests run on every connected device. They clear the app's settings and uninstall the app when they finish, so use an emulator. They add their own test photos and delete them afterwards.
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Built with
 
