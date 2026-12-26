@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -26,6 +27,13 @@ class TestDevice : ExternalResource() {
     override fun before() {
         // the system's "Viewing full screen" message would cover the app
         shell("settings put secure immersive_mode_confirmations confirmed")
+        // emulators have a hardware keyboard, which hides the one on the screen
+        shell("settings put secure show_ime_with_hard_keyboard 1")
+        // The app's data was just cleared. Android reports that with a broadcast, and the gallery then forgets
+        // which photos the app owns. Let it finish before adding photos.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            shell("timeout 20 am wait-for-broadcast-idle")
+        }
         clearSettings()
     }
 
@@ -66,12 +74,15 @@ class TestDevice : ExternalResource() {
     }
 
     fun deletePhoto(uri: Uri) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            context.contentResolver.delete(uri, null, null)
-        } else {
-            shell("content delete --uri $uri")
-        }
+        shell("content delete --uri $uri")
         photos -= uri
+    }
+
+    // takes a photo away for a while, like disconnecting an SD card does
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun setTrashed(uri: Uri, isTrashed: Boolean) {
+        val values = ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, if (isTrashed) 1 else 0) }
+        context.contentResolver.update(uri, values, null, null)
     }
 
     private fun clearSettings() {
@@ -80,7 +91,7 @@ class TestDevice : ExternalResource() {
         dal.delete(KeyValueBl.SECONDS_PER_IMAGE_KEY)
     }
 
-    private fun shell(command: String) {
+    fun shell(command: String) {
         val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
         // reading to the end waits for the command to finish
         ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }

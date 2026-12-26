@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.just4apps.picture.shared.SquareFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="2dp">
+    android:layout_margin="2dp"
+    android:background="@color/dark_grey">
 
     <ImageView
         android:id="@+id/imgThumb"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        android:layout_gravity="center_vertical"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
         android:scaleType="fitCenter"/>
 
     <View
@@ -24,8 +24,9 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_gravity="top|end"
+        android:importantForAccessibility="no"
         android:padding="4dp"
         android:src="@android:drawable/checkbox_on_background"
         android:visibility="gone"/>
 
-</FrameLayout>
+</com.just4apps.picture.shared.SquareFrameLayout>

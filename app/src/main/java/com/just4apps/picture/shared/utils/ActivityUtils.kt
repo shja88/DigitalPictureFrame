@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.just4apps.picture.R
 
 fun Activity.hideAllBars() {
     val windowInsetsController = WindowCompat.getInsetsController(
@@ -81,15 +82,15 @@ fun ComponentActivity.okDialogBox(title: String, message: String, secondsToShow:
     val dialog = AlertDialog.Builder(this)
         .setTitle(title)
         .setMessage(message)
-        .setNeutralButton("OK (${secondsToShow}s)", null)
+        .setNeutralButton(getString(R.string.ok_countdown, secondsToShow), null)
         .create()
     dialog.show()
 
     val countdown = object : CountDownTimer(secondsToShow * 1000L, 1000) {
         override fun onTick(millisUntilFinished: Long) {
-            val secondsLeft = millisUntilFinished / 1000
+            val secondsLeft = (millisUntilFinished / 1000).toInt()
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-                ?.text = "OK (${secondsLeft+1}s)"
+                ?.text = getString(R.string.ok_countdown, secondsLeft + 1)
         }
         override fun onFinish() {
             dialog.dismiss()

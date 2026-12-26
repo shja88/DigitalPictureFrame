@@ -42,8 +42,8 @@ class PermissionActivity : BaseActivity() {
         } else {
             Log.w("just4apps_com_${this::class.simpleName}", "Permission Denied")
             if (ActivityCompat.shouldShowRequestPermissionRationale(this, imagePermissions().first())) {
-                okDialogBox("Permission denied",
-                    "To view and display images the app requires permissions. Please try again.")
+                okDialogBox(getString(R.string.permission_denied_title),
+                    getString(R.string.permission_denied_message))
             } else {
                 // Android won't show the permission prompt again
                 showOpenSettingsDialog()
@@ -82,15 +82,15 @@ class PermissionActivity : BaseActivity() {
 
     private fun showOpenSettingsDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Permission denied")
-            .setMessage("To view and display images, allow access to photos in the app's system settings.")
-            .setPositiveButton("Open settings") { _, _ ->
+            .setTitle(R.string.permission_denied_title)
+            .setMessage(R.string.permission_blocked_message)
+            .setPositiveButton(R.string.open_system_settings) { _, _ ->
                 startActivity(Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", packageName, null)
                 ))
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

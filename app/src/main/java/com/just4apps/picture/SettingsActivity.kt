@@ -1,13 +1,13 @@
 package com.just4apps.picture
 
 import android.content.ContentUris
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.just4apps.picture.shared.BaseActivity
 import com.just4apps.picture.shared.ImageItem
 import com.just4apps.picture.shared.SelectableImageRecyclerViewAdapter
-import androidx.core.graphics.toColorInt
 import com.just4apps.picture.shared.utils.addSafeInsetsToPadding
 import com.just4apps.picture.shared.utils.hasFullImageAccess
 import com.just4apps.picture.shared.utils.hasImageAccess
@@ -48,6 +47,7 @@ class SettingsActivity : BaseActivity() {
     private lateinit var adapter: SelectableImageRecyclerViewAdapter
     private lateinit var imageCountTextView: TextView
     private lateinit var btnMorePhotos: Button
+    private lateinit var btnSelectAll: Button
     private val morePhotosLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
@@ -69,6 +69,8 @@ class SettingsActivity : BaseActivity() {
             isChoosingMorePhotos = true
             morePhotosLauncher.launch(imagePermissions())
         }
+        btnSelectAll = findViewById(R.id.btnSelectAll)
+        btnSelectAll.setOnClickListener { toggleAll() }
         adapter = SelectableImageRecyclerViewAdapter(images) { pos ->
             toggleSelection(pos)
         }
@@ -79,8 +81,9 @@ class SettingsActivity : BaseActivity() {
         val btnSave : Button = findViewById(R.id.btnSave)
         val edittextSeconds : EditText = findViewById(R.id.imageTimeSeconds)
 
-        recyclerView.layoutManager = GridLayoutManager(this, 3)
+        recyclerView.layoutManager = GridLayoutManager(this, columnCount(resources.configuration.screenWidthDp))
         recyclerView.adapter = adapter
+        edittextSeconds.hint = KeyValueBl.DEFAULT_SECONDS_PER_IMAGE.toString()
         edittextSeconds.setText(dbBl.getSecondsPerImage().toString())
 
         if (savedInstanceState != null) {
@@ -95,14 +98,14 @@ class SettingsActivity : BaseActivity() {
                 //not valid int or too small
                 btnSave.isEnabled = false
                 btnSave.isClickable = false
-                btnSave.setBackgroundColor("#777777".toColorInt())
-                edittextSeconds.backgroundTintList = ColorStateList.valueOf("#EF9A9A".toColorInt())
+                btnSave.setBackgroundColor(ContextCompat.getColor(this, R.color.grey))
+                edittextSeconds.backgroundTintList = ContextCompat.getColorStateList(this, R.color.light_red)
             } else {
                 //valid int
                 btnSave.isEnabled = true
                 btnSave.isClickable = true
-                btnSave.setBackgroundColor("#FFFFFF".toColorInt())
-                edittextSeconds.backgroundTintList = ColorStateList.valueOf("#FFFFFF".toColorInt())
+                btnSave.setBackgroundColor(ContextCompat.getColor(this, R.color.white))
+                edittextSeconds.backgroundTintList = ContextCompat.getColorStateList(this, R.color.white)
             }
         }
 
@@ -112,15 +115,13 @@ class SettingsActivity : BaseActivity() {
             }
             val selectedUriList = images.filter { it.isSelected }.map { it.uri.toString() }
             if (selectedUriList.isEmpty()) {
-                okDialogBox("No images selected",
-                    "Please select one or more images.")
+                okDialogBox(getString(R.string.no_images_selected_title),
+                    getString(R.string.no_images_selected_message))
                 return@setOnClickListener
             }
 
-            var secondsPerImage = edittextSeconds.text.toString().toIntOrNull()
-            if (secondsPerImage == null) {
-                secondsPerImage = 60
-            }
+            val secondsPerImage = edittextSeconds.text.toString().toIntOrNull()
+                ?: KeyValueBl.DEFAULT_SECONDS_PER_IMAGE
             saveSettings(secondsPerImage, selectedUriList)
             finish()
         }
@@ -140,9 +141,11 @@ class SettingsActivity : BaseActivity() {
     override fun shouldConfirmExit(): Boolean =
         !intent.getBooleanExtra(EXTRA_OPENED_FROM_SLIDE_SHOW, false)
 
-    private fun updateUiSelectedImageCount() {
+    private fun updateSelectionUi() {
         val selectedImageCount = selectedIds?.size ?: 0
-        imageCountTextView.text = "Select Images (Selected $selectedImageCount):"
+        imageCountTextView.text = getString(R.string.select_images, selectedImageCount)
+        btnSelectAll.visibility = if (images.isEmpty()) View.INVISIBLE else View.VISIBLE
+        btnSelectAll.setText(if (areAllSelected()) R.string.deselect_all else R.string.select_all)
     }
 
     private fun loadAllImages(isDoneChoosing: Boolean = false) {
@@ -173,7 +176,7 @@ class SettingsActivity : BaseActivity() {
             uris.mapTo(images) { ImageItem(it, ContentUris.parseId(it) in newSelection) }
             adapter.notifyItemRangeInserted(0, images.size)
             areImagesLoaded = true
-            updateUiSelectedImageCount()
+            updateSelectionUi()
         }
     }
 
@@ -184,7 +187,17 @@ class SettingsActivity : BaseActivity() {
         val currentSelection = selectedIds ?: emptySet()
         selectedIds = if (item.isSelected) currentSelection + id else currentSelection - id
         adapter.notifyItemChanged(position)
-        updateUiSelectedImageCount()
+        updateSelectionUi()
+    }
+
+    private fun areAllSelected(): Boolean = images.all { it.isSelected }
+
+    private fun toggleAll() {
+        val isSelected = !areAllSelected()
+        images.forEach { it.isSelected = isSelected }
+        selectedIds = if (isSelected) images.map { ContentUris.parseId(it.uri) }.toSet() else emptySet()
+        adapter.notifyItemRangeChanged(0, images.size)
+        updateSelectionUi()
     }
 
     private fun saveSettings(secondsPerImage: Int, uriList: List<String>) {

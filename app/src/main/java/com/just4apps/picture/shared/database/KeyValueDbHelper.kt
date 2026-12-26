@@ -2,7 +2,6 @@ package com.just4apps.picture.shared.database
 
 import android.content.ContentValues
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
@@ -11,6 +10,8 @@ class KeyValueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
     companion object {
         private const val DATABASE_NAME = "app_database.db"
         private const val DATABASE_VERSION = 1
+
+        private const val CHUNK_LENGTH = 250_000
 
         const val TABLE_NAME = "key_value"
         const val COLUMN_KEY = "key"
@@ -42,31 +43,35 @@ class KeyValueDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         onUpgrade(db, oldVersion, newVersion)
     }
 
+    // A value over about 2 MB, such as a list of many thousands of images, can't be read at once
+    private fun readValue(db: SQLiteDatabase, key: String): String {
+        val value = StringBuilder()
+        var start = 1
+        do {
+            val chunk = db.rawQuery(
+                "SELECT substr($COLUMN_VALUE, $start, $CHUNK_LENGTH) FROM $TABLE_NAME WHERE $COLUMN_KEY = ?",
+                arrayOf(key)
+            ).use { if (it.moveToFirst()) it.getString(0) else "" }
+            value.append(chunk)
+            // SQLite counts an emoji as one character, Kotlin as two
+            val length = chunk.codePointCount(0, chunk.length)
+            start += length
+        } while (length == CHUNK_LENGTH)
+        return value.toString()
+    }
+
     fun get(key: String): KeyValueDto? {
         val db = readableDatabase
-        val cursor: Cursor = db.query(
-            TABLE_NAME,
-            arrayOf(
-                COLUMN_KEY,
-                COLUMN_VALUE,
-                COLUMN_VALUE_TYPE
-            ),
-            "$COLUMN_KEY = ?",
-            arrayOf(key),
-            null,
-            null,
-            null
-        )
-
-        cursor.use {
-            if (it.moveToFirst()) {
-                val rowKey = it.getString(it.getColumnIndexOrThrow(COLUMN_KEY))
-                val rowValue = it.getString(it.getColumnIndexOrThrow(COLUMN_VALUE))
-                val rowValueType = it.getString(it.getColumnIndexOrThrow(COLUMN_VALUE_TYPE))
-                return KeyValueDto(rowKey, rowValue, rowValueType)
-            }
+        // a transaction, so the value can't change between its chunks
+        db.beginTransactionNonExclusive()
+        try {
+            val valueType = db.query(
+                TABLE_NAME, arrayOf(COLUMN_VALUE_TYPE), "$COLUMN_KEY = ?", arrayOf(key), null, null, null
+            ).use { if (it.moveToFirst()) it.getString(0) else return null }
+            return KeyValueDto(key, readValue(db, key), valueType)
+        } finally {
+            db.endTransaction()
         }
-        return null
     }
 
     fun insert(key: String, value: String, valueType: String): Long {

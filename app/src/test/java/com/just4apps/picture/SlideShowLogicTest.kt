@@ -81,6 +81,14 @@ class SlideShowLogicTest {
     }
 
     @Test
+    fun columnCount_dependsOnTheScreenWidth() {
+        assertEquals("small phone", 3, columnCount(320))
+        assertEquals("phone", 3, columnCount(411))
+        assertEquals("tablet", 6, columnCount(800))
+        assertEquals("tablet in landscape", 9, columnCount(1280))
+    }
+
+    @Test
     fun itemAfterReload_followsTheSameImage() {
         assertEquals(2, itemAfterReload(listOf("a", "b"), 1, listOf("new", "a", "b")))
     }

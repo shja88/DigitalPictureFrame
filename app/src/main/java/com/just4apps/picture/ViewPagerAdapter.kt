@@ -24,6 +24,7 @@ class ViewPagerAdapter(private val context: Context, private val imageList: List
         val view = inflater.inflate(R.layout.pager_item, container, false)
 
         val imageView = view.findViewById<ImageView>(R.id.imageView)
+        imageView.contentDescription = context.getString(R.string.photo_position, position + 1, imageList.size)
         Glide.with(context).load(imageList[position]).into(imageView)
 
         container.addView(view)

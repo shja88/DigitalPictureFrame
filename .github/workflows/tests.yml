@@ -55,8 +55,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # before and after the photo permission and gallery changes of newer Android versions
-        api-level: [24, 34]
+        # 24: old photo permission, 34: access to selected photos, 36: drawing behind the cutout and keyboard
+        api-level: [24, 34, 36]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

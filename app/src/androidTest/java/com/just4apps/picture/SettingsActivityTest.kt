@@ -1,9 +1,15 @@
 package com.just4apps.picture
 
+import android.app.Activity
 import android.content.Intent
+import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
+import android.view.View
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -19,6 +25,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isNotEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.rule.GrantPermissionRule
 import com.just4apps.picture.shared.utils.imagePermissions
 import org.junit.Assert.assertEquals
@@ -69,7 +76,7 @@ class SettingsActivityTest {
 
         onView(withId(R.id.btnSave)).perform(click())
 
-        onView(withText("No images selected")).check(matches(isDisplayed()))
+        onView(withText(R.string.no_images_selected_title)).check(matches(isDisplayed()))
         assertEquals(emptyList<String>(), device.settings.getImagesUriList())
     }
 
@@ -77,7 +84,7 @@ class SettingsActivityTest {
     fun closingTheScreen_whileAMessageIsShown_doesNotCrash() {
         val scenario = openSettings()
         onView(withId(R.id.btnSave)).perform(click())
-        onView(withText("No images selected")).check(matches(isDisplayed()))
+        onView(withText(R.string.no_images_selected_title)).check(matches(isDisplayed()))
 
         scenario.recreate()
 
@@ -109,6 +116,84 @@ class SettingsActivityTest {
         waitForImages(scenario)
 
         assertSelectedCount(1)
+    }
+
+    @Test
+    fun selectAll_selectsAndDeselectsEveryPhoto() {
+        val photos = device.addPhotos(3)
+        val scenario = openSettings()
+        val count = imageCount(scenario)
+
+        onView(withId(R.id.btnSelectAll)).perform(click())
+        assertSelectedCount(count)
+        onView(withId(R.id.btnSelectAll)).check(matches(withText(R.string.deselect_all)))
+
+        // not all are selected anymore, so the button selects again
+        toggleNewestPhoto(scenario)
+        onView(withId(R.id.btnSelectAll)).check(matches(withText(R.string.select_all)))
+        onView(withId(R.id.btnSelectAll)).perform(click(), click())
+        assertSelectedCount(0)
+
+        onView(withId(R.id.btnSelectAll)).perform(click())
+        onView(withId(R.id.btnSave)).perform(click())
+        waitUntil("the screen closes") { scenario.state == Lifecycle.State.DESTROYED }
+        assertTrue(device.settings.getImagesUriList().containsAll(photos.map { it.toString() }))
+    }
+
+    @Test
+    fun photos_areAnnouncedAsCheckboxes() {
+        device.addPhotos(1)
+        val scenario = openSettings()
+        toggleNewestPhoto(scenario)
+
+        waitUntil("the photo is announced as checked") {
+            scenario.read {
+                val cell = newestCell(it)?.itemView
+                val info = cell?.createAccessibilityNodeInfo()?.let { node -> AccessibilityNodeInfoCompat.wrap(node) }
+                info != null && info.isCheckable && info.isChecked && !cell.contentDescription.isNullOrEmpty()
+            }
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 30)
+    fun saveButton_staysAboveTheKeyboard() {
+        val scenario = openSettings()
+
+        onView(withId(R.id.imageTimeSeconds)).perform(click())
+
+        fun keyboardHeight(activity: Activity) = ViewCompat.getRootWindowInsets(activity.window.decorView)!!
+            .getInsets(WindowInsetsCompat.Type.ime()).bottom
+        waitUntil("the keyboard is open") { scenario.read { keyboardHeight(it) > 0 } }
+        waitUntil("Save is above the keyboard") {
+            scenario.read {
+                val rect = Rect()
+                val isVisible = it.findViewById<View>(R.id.btnSave).getGlobalVisibleRect(rect)
+                isVisible && rect.bottom <= it.window.decorView.height - keyboardHeight(it)
+            }
+        }
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 35)
+    fun content_staysBelowTheCameraCutout() {
+        val overlay = "com.android.internal.display.cutout.emulation.tall"
+        device.shell("cmd overlay enable-exclusive --category $overlay")
+        try {
+            val scenario = openSettings()
+            fun cutoutHeight(activity: Activity) = ViewCompat.getRootWindowInsets(activity.window.decorView)!!
+                .getInsets(WindowInsetsCompat.Type.displayCutout()).top
+            waitUntil("the display has a cutout") { scenario.read { cutoutHeight(it) > 0 } }
+            waitUntil("the first text is below it") {
+                scenario.read {
+                    val position = IntArray(2)
+                    it.findViewById<View>(R.id.imageTimeSecondsTitle).getLocationInWindow(position)
+                    position[1] >= cutoutHeight(it)
+                }
+            }
+        } finally {
+            device.shell("cmd overlay disable $overlay")
+        }
     }
 
     @Test
@@ -157,13 +242,17 @@ class SettingsActivityTest {
 
     // the newest image is first, so it's one the test added
     private fun toggleNewestPhoto(scenario: ActivityScenario<SettingsActivity>) {
-        fun newest(activity: SettingsActivity) =
-            activity.findViewById<RecyclerView>(R.id.recyclerView).findViewHolderForAdapterPosition(0)
-        waitUntil("the first image is shown") { scenario.read { newest(it) != null } }
-        scenario.onActivity { newest(it)!!.itemView.performClick() }
+        waitUntil("the first image is shown") { scenario.read { newestCell(it) != null } }
+        scenario.onActivity { newestCell(it)!!.itemView.performClick() }
     }
 
+    private fun newestCell(activity: SettingsActivity) =
+        activity.findViewById<RecyclerView>(R.id.recyclerView).findViewHolderForAdapterPosition(0)
+
+    private fun imageCount(scenario: ActivityScenario<SettingsActivity>) =
+        scenario.read { it.findViewById<RecyclerView>(R.id.recyclerView).adapter!!.itemCount }
+
     private fun assertSelectedCount(count: Int) {
-        onView(withId(R.id.recyclerViewTitle)).check(matches(withText("Select Images (Selected $count):")))
+        onView(withId(R.id.recyclerViewTitle)).check(matches(withText(device.context.getString(R.string.select_images, count))))
     }
 }

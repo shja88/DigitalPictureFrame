@@ -35,6 +35,12 @@ fun updateSelection(
     return (currentSelection + addedIds) intersect accessibleIds
 }
 
+private const val MIN_COLUMNS = 3
+private const val MIN_COLUMN_WIDTH_DP = 130
+
+// 3 columns on a phone, more on a wider screen
+fun columnCount(screenWidthDp: Int): Int = (screenWidthDp / MIN_COLUMN_WIDTH_DP).coerceAtLeast(MIN_COLUMNS)
+
 // Stay on the same image, or on its position if it's gone. The new list must not be empty.
 fun itemAfterReload(oldImages: List<String>, oldItem: Int, newImages: List<String>): Int {
     val oldImage = oldImages.getOrNull(oldItem) ?: return 0

@@ -6,7 +6,10 @@ import android.os.Bundle
 import android.os.Looper
 import android.provider.MediaStore
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.widget.ImageButton
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import com.just4apps.picture.KeyValueBl.Companion.IMAGES_URI_KEY
@@ -25,10 +28,12 @@ class MainActivity : BaseActivity() {
     companion object {
         val REQUIRED_SETTINGS: List<String> = listOf(IMAGES_URI_KEY, SECONDS_PER_IMAGE_KEY)
         private const val GALLERY_CHANGE_DELAY_MS = 1000L
+        private const val SETTINGS_BUTTON_DELAY_MS = 5000L
     }
 
     private lateinit var viewPager: ViewPager
     private lateinit var overlayButton: ImageButton
+    private lateinit var unavailableMessage: View
     private val dbBl = KeyValueBl(this)
     private val handler = android.os.Handler(Looper.getMainLooper())
     private var imageList: List<String> = emptyList()
@@ -49,7 +54,11 @@ class MainActivity : BaseActivity() {
             handler.postDelayed(reloadImages, GALLERY_CHANGE_DELAY_MS)
         }
     }
-    private val resetVisibility = Runnable { overlayButton.visibility = View.GONE }
+    private val hideSettingsButton = Runnable {
+        if (!mustKeepSettingsButton()) {
+            overlayButton.visibility = View.GONE
+        }
+    }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,11 +69,10 @@ class MainActivity : BaseActivity() {
         viewPager = findViewById(R.id.viewPager)
         overlayButton = findViewById(R.id.overlayButton)
         overlayButton.addSafeInsetsToMargins()
+        unavailableMessage = findViewById(R.id.unavailableMessage)
 
         viewPager.setOnTouchListener { _, _ ->
-            overlayButton.visibility = View.VISIBLE
-            handler.removeCallbacks(resetVisibility)
-            handler.postDelayed(resetVisibility, 5000)
+            showSettingsButton()
             restartImageSlideShow()
             false
         }
@@ -86,6 +94,9 @@ class MainActivity : BaseActivity() {
         contentResolver.registerContentObserver(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, galleryObserver
         )
+        if (mustKeepSettingsButton()) {
+            showSettingsButton()
+        }
         loadImages()
     }
 
@@ -99,9 +110,19 @@ class MainActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        handler.removeCallbacks(resetVisibility)
+        handler.removeCallbacks(hideSettingsButton)
         stopImageSlideShow()
     }
+
+    private fun showSettingsButton() {
+        overlayButton.visibility = View.VISIBLE
+        handler.removeCallbacks(hideSettingsButton)
+        handler.postDelayed(hideSettingsButton, SETTINGS_BUTTON_DELAY_MS)
+    }
+
+    // a screen reader user can't touch the slideshow to bring the button back
+    private fun mustKeepSettingsButton(): Boolean = unavailableMessage.isVisible
+        || ContextCompat.getSystemService(this, AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
     private fun loadImages() {
         loadJob?.cancel()
@@ -115,12 +136,14 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showImages(newImageList: List<String>) {
+        unavailableMessage.isVisible = newImageList.isEmpty()
         if (newImageList.isEmpty()) {
-            // none of the saved images is available anymore, let the user pick new ones
+            // The images may come back, for example when an SD card is reconnected.
+            // Keep waiting here, the gallery observer will reload them.
             stopImageSlideShow()
             imageList = emptyList()
             viewPager.adapter = null
-            startActivity(Intent(this, SettingsActivity::class.java))
+            showSettingsButton()
             return
         }
         if (newImageList != imageList) {

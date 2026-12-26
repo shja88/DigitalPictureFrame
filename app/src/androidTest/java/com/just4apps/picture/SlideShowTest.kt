@@ -2,16 +2,26 @@ package com.just4apps.picture
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
+import android.view.View
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import androidx.viewpager.widget.ViewPager
 import com.just4apps.picture.shared.PermissionActivity
 import com.just4apps.picture.shared.utils.imagePermissions
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,15 +107,35 @@ class SlideShowTest {
     }
 
     @Test
-    fun allImagesDeleted_opensSettings() {
-        val photos = device.addPhotos(1)
-        save(photos, seconds = 60)
-        device.deletePhoto(photos[0])
+    fun allImagesGone_waitsAndContinuesWhenTheyAreBack() {
+        val photo = device.addPhotos(1)[0]
+        save(listOf(photo), seconds = 60)
+        val scenario = openSlideShow(imageCount = 1)
 
-        device.context.startActivity(
-            Intent(device.context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        // the app may only hide its own photos, which needs Android 11
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+        device.setTrashed(photo, true)
+        waitUntil("the message is shown") { scenario.read { it.findViewById<View>(R.id.unavailableMessage).isVisible } }
+        assertEquals(Lifecycle.State.RESUMED, scenario.state)
+        assertTrue(scenario.read { it.findViewById<View>(R.id.overlayButton).isVisible })
 
+        device.setTrashed(photo, false)
+        waitUntil("the image is shown again") { imageCount(scenario) == 1 }
+        assertFalse(scenario.read { it.findViewById<View>(R.id.unavailableMessage).isVisible })
+    }
+
+    @Test
+    fun allImagesDeleted_settingsCanBeOpened() {
+        val photo = device.addPhotos(1)[0]
+        save(listOf(photo), seconds = 60)
+        device.deletePhoto(photo)
+
+        openSlideShow(imageCount = 0)
+
+        onView(withId(R.id.unavailableMessage)).check(matches(isDisplayed()))
+        // it stays, unlike during the slideshow
+        SystemClock.sleep(5_500)
+        onView(withId(R.id.overlayButton)).perform(click())
         waitUntil("Settings is open") { resumedActivity() is SettingsActivity }
     }
 
@@ -120,7 +150,10 @@ class SlideShowTest {
 
     private fun openSlideShow(imageCount: Int): ActivityScenario<MainActivity> {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
-        waitUntil("the images are loaded") { imageCount(scenario) == imageCount }
+        waitUntil("the images are loaded") {
+            if (imageCount > 0) imageCount(scenario) == imageCount
+            else scenario.read { it.findViewById<View>(R.id.unavailableMessage).isVisible }
+        }
         return scenario
     }
 

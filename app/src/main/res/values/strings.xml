@@ -1,3 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Digital Picture Frame</string>
+    <string name="exit_hint">Press back again to exit</string>
+    <!-- Button of a message that closes itself. %1$d: seconds left -->
+    <string name="ok_countdown">OK (%1$ds)</string>
+
+    <!-- Slideshow -->
+    <string name="slide_show">Slideshow</string>
+    <string name="open_settings_screen">Settings</string>
+    <string name="photos_unavailable">The chosen photos aren\'t available right now. The slideshow will continue when they\'re back.\n\nTo choose other photos, tap the gear icon.</string>
+    <!-- %1$d: position of the photo, %2$d: number of photos -->
+    <string name="photo_position">Photo %1$d of %2$d</string>
+
+    <!-- Settings -->
+    <string name="seconds_per_image">Seconds to show each image:</string>
+    <string name="select_images">Select Images (Selected %1$d):</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="choose_more_photos">Choose more photos</string>
+    <string name="save">Save</string>
+    <string name="no_images_selected_title">No images selected</string>
+    <string name="no_images_selected_message">Please select one or more images.</string>
+
+    <!-- Permission -->
+    <string name="permission_explanation">This app needs permission to access images stored on your device in order to display them.</string>
+    <string name="add_permission">Add Permission</string>
+    <string name="permission_denied_title">Permission denied</string>
+    <string name="permission_denied_message">To view and display images the app requires permissions. Please try again.</string>
+    <string name="permission_blocked_message">To view and display images, allow access to photos in the app\'s system settings.</string>
+    <string name="open_system_settings">Open settings</string>
+    <string name="cancel">Cancel</string>
 </resources>

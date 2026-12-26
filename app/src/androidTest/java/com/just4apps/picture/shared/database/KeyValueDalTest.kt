@@ -79,6 +79,18 @@ class KeyValueDalTest {
     }
 
     @Test
+    fun hugeLists_canBeRead() {
+        // more than the 2 MB that Android can read at once
+        val list = List(60_000) { "content://media/external/images/media/${1_000_000_000L + it}" }
+        dal.upsertList("list", list)
+        assertEquals(list, dal.getList("list"))
+
+        val emojis = "\uD83D\uDDBC".repeat(300_000)
+        dal.upsertString("emojis", emojis)
+        assertEquals(emojis, dal.getString("emojis"))
+    }
+
+    @Test
     fun values_arePersistent() {
         dal.upsertInt("key", 3)
         assertEquals(3, KeyValueDal(context).getInt("key"))

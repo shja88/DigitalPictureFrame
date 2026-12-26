@@ -4,7 +4,11 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.ImageView
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.just4apps.picture.R
@@ -26,6 +30,8 @@ class SelectableImageRecyclerViewAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         holder.bind(items[position])
+        holder.itemView.contentDescription =
+            holder.itemView.context.getString(R.string.photo_position, position + 1, items.size)
     }
 
     class VH(itemView: View, val clickCb: (Int)->Unit) : RecyclerView.ViewHolder(itemView) {
@@ -44,6 +50,16 @@ class SelectableImageRecyclerViewAdapter(
             val vis = if (model.isSelected) View.VISIBLE else View.GONE
             overlay.visibility  = vis
             checkIcon.visibility = vis
+
+            // screen readers announce the image as a checkbox
+            ViewCompat.setAccessibilityDelegate(itemView, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = CheckBox::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = model.isSelected
+                }
+            })
 
             itemView.setOnClickListener {
                 // use bindingAdapterPosition instead of adapterPosition

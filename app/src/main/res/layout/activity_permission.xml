@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:src="@drawable/notice"
-        android:contentDescription="Notice"
+        android:importantForAccessibility="no"
         android:layout_marginBottom="24dp"/>
 
     <TextView
@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/white"
-        android:text="This app needs permission to access images stored on your device in order to display them."
+        android:text="@string/permission_explanation"
         android:textSize="25sp"
         android:layout_marginBottom="24dp"/>
 
@@ -31,5 +31,5 @@
         android:layout_height="wrap_content"
         android:background="@color/white"
         android:textColor="@color/black"
-        android:text="Add Permission" />
+        android:text="@string/add_permission" />
 </LinearLayout>

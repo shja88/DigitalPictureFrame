@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import com.just4apps.picture.R
 import com.just4apps.picture.shared.utils.hideAllBars
 import com.just4apps.picture.shared.utils.hideKeyboard
 
@@ -34,7 +35,7 @@ open class BaseActivity : ComponentActivity() {
             // First press: show a toast
             Toast.makeText(
                 this,
-                "Press back again to exit",
+                R.string.exit_hint,
                 Toast.LENGTH_SHORT
             ).show()
             backPressedTime = currentTime

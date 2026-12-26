@@ -10,6 +10,7 @@ Turn an Android tablet into a digital picture frame. Pick photos from the device
 - Choose which photos to show and how many seconds each one stays on screen
 - Swipe to move between photos manually
 - Skips photos that are deleted from the device, even while the slideshow is running
+- Waits when the photos are temporarily unavailable, such as on a disconnected SD card, and continues when they are back
 - Works with access to all photos, or only to the ones you select (Android 14+)
 - Private: no ads, no tracking and no internet permission, so your photos never leave the device
 
@@ -20,7 +21,7 @@ Android 5.0 (API 21) or newer, up to Android 17 (API 37). Designed for tablets, 
 ## Usage
 
 1. Open the app and allow access to your photos.
-2. Set the number of seconds per photo, tap the photos you want, and press **Save**.
+2. Set the number of seconds per photo, tap the photos you want or **Select all**, and press **Save**.
 3. The slideshow starts. To change the settings later, touch the screen and tap the gear icon in the top corner.
 
 Press Back twice to exit.

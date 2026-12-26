@@ -10,10 +10,11 @@
 
     <TextView
         android:id="@+id/imageTimeSecondsTitle"
+        android:labelFor="@id/imageTimeSeconds"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/white"
-        android:text="Seconds to show each image:"
+        android:text="@string/seconds_per_image"
         android:textSize="20sp"
         android:layout_margin="4dp"
         />
@@ -25,24 +26,45 @@
         android:inputType="number"
         android:background="@color/white"
         android:textColor="@color/black"
-        android:hint="60"
+        android:importantForAutofill="no"
         android:layout_margin="4dp"
         />
 
-    <TextView
-        android:id="@+id/recyclerViewTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        android:layout_margin="4dp"
-        />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/recyclerViewTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/white"
+            android:textSize="20sp"
+            android:layout_margin="4dp"
+            />
+
+        <Button
+            android:id="@+id/btnSelectAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/select_all"
+            android:background="@color/white"
+            android:textColor="@color/black"
+            android:visibility="invisible" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnMorePhotos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Choose more photos"
+        android:text="@string/choose_more_photos"
         android:layout_margin="8dp"
         android:background="@color/white"
         android:textColor="@color/black"
@@ -60,7 +82,7 @@
         android:id="@+id/btnSave"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Save"
+        android:text="@string/save"
         android:layout_margin="8dp"
         android:background="@color/white"
         android:textColor="@color/black" />
