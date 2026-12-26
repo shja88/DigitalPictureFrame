@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Digital Picture Frame</string>
+    <string name="exit_hint">Press back again to exit</string>
+    <!-- Button of a message that closes itself. %1$d: seconds left -->
+    <string name="ok_countdown">OK (%1$ds)</string>
+
+    <!-- Slideshow -->
+    <string name="slide_show">Slideshow</string>
+    <string name="open_settings_screen">Settings</string>
+    <string name="photos_unavailable">The chosen photos and videos aren\'t available right now. The slideshow will continue when they\'re back.\n\nTo choose others, tap the gear icon.</string>
+    <!-- %1$d: position of the photo, %2$d: number of photos -->
+    <string name="photo_position">Photo %1$d of %2$d</string>
+    <string name="video_position">Video %1$d of %2$d</string>
+    <string name="video_unplayable">This video can\'t be played</string>
+
+    <!-- Settings -->
+    <string name="seconds_per_image">Seconds to show each photo:</string>
+    <string name="videos">Videos</string>
+    <string name="mute_videos">Mute videos</string>
+    <string name="play_videos_to_end">Play videos to the end</string>
+    <string name="play_videos_to_end_summary">When off, videos are shown for the same number of seconds as photos.</string>
+    <string name="select_images">Select Photos and Videos (Selected %1$d):</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="choose_more_photos">Choose more photos and videos</string>
+    <string name="save">Save</string>
+    <string name="no_images_selected_title">Nothing selected</string>
+    <string name="no_images_selected_message">Please select one or more photos or videos.</string>
+
+    <!-- Permission -->
+    <string name="permission_explanation">This app needs permission to access photos and videos stored on your device in order to display them.</string>
+    <string name="add_permission">Add Permission</string>
+    <string name="permission_denied_title">Permission denied</string>
+    <string name="permission_denied_message">To view and display photos and videos the app requires permissions. Please try again.</string>
+    <string name="permission_blocked_message">To view and display photos and videos, allow access to them in the app\'s system settings.</string>
+    <string name="open_system_settings">Open settings</string>
+    <string name="cancel">Cancel</string>
+</resources>

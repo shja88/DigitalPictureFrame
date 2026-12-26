@@ -1,0 +1,16 @@
+<!-- Single-color version of main_app_icon, tinted by the system for themed icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path
+      android:pathData="M33,33.5h42a4,4 0,0 1 4,4v33a4,4 0,0 1 -4,4h-42a4,4 0,0 1 -4,-4v-33a4,4 0,0 1 4,-4ZM34,37.5a1,1 0,0 0 -1,1v31a1,1 0,0 0 1,1h40a1,1 0,0 0 1,-1v-31a1,1 0,0 0 -1,-1Z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M60.5,47a4,4 0,1 1 8,0a4,4 0,1 1 -8,0Z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M35.5,60L45,48L52.5,58L59,52L72.5,64L72.5,68L35.5,68Z"
+      android:fillColor="#000000"/>
+</vector>
