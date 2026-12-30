@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -53,6 +54,41 @@ class SlideShowTest {
 
         waitUntil("the second image is shown") { currentItem(scenario) == 1 }
         waitUntil("the first image is shown again") { currentItem(scenario) == 0 }
+    }
+
+    @Test
+    fun slideShow_startsOver_withoutScrollingBack() {
+        save(device.addPhotos(3), seconds = 1)
+        val scenario = openSlideShow(imageCount = 3)
+        val scrolledItems = mutableSetOf<Int>()
+        scenario.onActivity {
+            val viewPager = it.findViewById<ViewPager>(R.id.viewPager)
+            viewPager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+                override fun onPageScrollStateChanged(state: Int) {
+                    if (state == ViewPager.SCROLL_STATE_SETTLING) scrolledItems += viewPager.currentItem
+                }
+            })
+        }
+
+        waitUntil("the last image is shown") { currentItem(scenario) == 2 }
+        waitUntil("the first image is shown again") { currentItem(scenario) == 0 }
+        waitUntil("the second image is shown again") { currentItem(scenario) == 1 }
+
+        assertEquals(setOf(1, 2), scenario.read { scrolledItems.toSet() })
+    }
+
+    @Test
+    fun unreadablePhoto_showsAMessage() {
+        save(listOf(device.addPhoto(isReadable = false)), seconds = 60)
+        val scenario = openSlideShow(imageCount = 1)
+
+        waitUntil("the message is shown") {
+            scenario.read {
+                val page = (it.findViewById<ViewPager>(R.id.viewPager).adapter as ViewPagerAdapter).currentPage
+                val message = page?.findViewById<TextView>(R.id.errorMessage)
+                message?.isVisible == true && message.text == it.getString(R.string.photo_unreadable)
+            }
+        }
     }
 
     @Test

@@ -116,7 +116,7 @@ class VideoTest {
     fun unplayableVideo_showsAMessage_forAsLongAsAPhoto() {
         val scenario = openSlideShow(device.addVideo(isPlayable = false), device.addPhotos(1)[0], seconds = 3)
 
-        waitUntil("the message is shown") { isShown(scenario, R.id.unplayableMessage) }
+        waitUntil("the message is shown") { isShown(scenario, R.id.errorMessage) }
         val start = SystemClock.uptimeMillis()
         assertTrue(isShown(scenario, R.id.imageView))
         waitUntil("the photo is shown") { currentItem(scenario) == 1 }

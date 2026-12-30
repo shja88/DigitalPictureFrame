@@ -51,7 +51,7 @@ By contributing, you agree to these terms:
 - **Your copyright:** you keep the copyright to your contribution, and may use it elsewhere as you like.
 - **Your right to share it:** you confirm that you created the work, including images and icons, or otherwise have the right to submit it under all of these terms. If your employer has rights to what you create, you confirm that you have their permission.
 
-To confirm, include this line in the description of your pull request:
+To confirm, tick this box in the description of your pull request:
 
 > I have read and agree to the license terms in CONTRIBUTING.md.
 

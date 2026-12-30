@@ -224,7 +224,11 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun showNextSlide() = viewPager.setCurrentItem((viewPager.currentItem + 1) % imageList.size, true)
+    private fun showNextSlide() {
+        val next = (viewPager.currentItem + 1) % imageList.size
+        // starting over isn't animated, it would scroll back through all the slides
+        viewPager.setCurrentItem(next, next != 0)
+    }
 
     private fun onVideoEnded() {
         // don't move the page away while the user is swiping it

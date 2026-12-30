@@ -4,6 +4,8 @@
 
 Turn an Android tablet into a digital picture frame. Pick photos and videos from the device, choose how long each photo is shown, and the app plays them as a full-screen slideshow.
 
+<img src="docs/slideshow.png" alt="The slideshow, with the settings button that appears after a touch" width="49%"> <img src="docs/settings.png" alt="Choosing photos and videos in the settings" width="49%">
+
 ## Features
 
 - Full-screen slideshow that keeps the screen on
@@ -18,6 +20,10 @@ Turn an Android tablet into a digital picture frame. Pick photos and videos from
 ## Requirements
 
 Android 5.0 (API 21) or newer, up to Android 17 (API 37). Designed for tablets, but it also runs on phones.
+
+## Download
+
+Get the APK from the [releases page](https://github.com/shja88/DigitalPictureFrame/releases) and open it on your tablet. Android asks you to allow installing apps from your browser or file manager. If there's no release yet, [build the app yourself](#build-and-install).
 
 ## Usage
 

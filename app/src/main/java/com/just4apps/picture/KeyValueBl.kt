@@ -12,6 +12,7 @@ class KeyValueBl(context: Context) {
         const val SECONDS_PER_IMAGE_KEY = "secondsPerImageInt"
         const val MUTE_VIDEOS_KEY = "muteVideosBool"
         const val PLAY_VIDEOS_TO_END_KEY = "playVideosToEndBool"
+        const val PERMISSION_DENIED_KEY = "permissionDeniedBool"
         // of the photos and videos, the name is from before videos were supported
         const val IMAGES_URI_KEY = "imagesUriList"
     }
@@ -30,6 +31,11 @@ class KeyValueBl(context: Context) {
     fun getPlayVideosToEnd(): Boolean = keyValueDal.getBooleanOrDefault(PLAY_VIDEOS_TO_END_KEY, true)
 
     fun setPlayVideosToEnd(isToEnd: Boolean): Long = keyValueDal.upsertBoolean(PLAY_VIDEOS_TO_END_KEY, isToEnd)
+
+    // whether the user ever closed the permission prompt without allowing access
+    fun getPermissionDenied(): Boolean = keyValueDal.getBooleanOrDefault(PERMISSION_DENIED_KEY, false)
+
+    fun setPermissionDenied(isDenied: Boolean): Long = keyValueDal.upsertBoolean(PERMISSION_DENIED_KEY, isDenied)
 
     fun getImagesUriList(): List<String> = keyValueDal.getListOrDefault(IMAGES_URI_KEY, listOf())
 

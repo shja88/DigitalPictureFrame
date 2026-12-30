@@ -120,6 +120,6 @@ class VideoSlidePlayer(
         // not hidden, because the player needs its surface
         page.findViewById<View>(R.id.videoView).alpha = 0f
         page.findViewById<View>(R.id.imageView).isVisible = true
-        page.findViewById<View>(R.id.unplayableMessage).isVisible = isUnplayable
+        page.findViewById<View>(R.id.errorMessage).isVisible = isUnplayable
     }
 }

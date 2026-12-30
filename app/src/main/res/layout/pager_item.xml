@@ -25,7 +25,7 @@
     </androidx.media3.ui.AspectRatioFrameLayout>
 
     <TextView
-        android:id="@+id/unplayableMessage"
+        android:id="@+id/errorMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"

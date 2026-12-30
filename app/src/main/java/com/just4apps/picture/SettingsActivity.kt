@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -34,6 +35,7 @@ class SettingsActivity : BaseActivity() {
         const val EXTRA_OPENED_FROM_SLIDE_SHOW = "openedFromSlideShow"
         private const val STATE_SELECTED_IDS = "selectedIds"
         private const val STATE_KNOWN_IDS = "knownIds"
+        private const val STATE_KEEPING_UNAVAILABLE = "keepingUnavailable"
         private const val STATE_CHOOSING_MORE_PHOTOS = "choosingMorePhotos"
     }
 
@@ -41,12 +43,18 @@ class SettingsActivity : BaseActivity() {
     private var selectedIds: Set<Long>? = null
     // the images that were accessible on the last load
     private var knownIds: Set<Long> = emptySet()
+    // Saved photos and videos that aren't accessible now, for example on a disconnected SD card.
+    // They stay saved, unless the user deselects all.
+    private var unavailableUris: Set<String> = emptySet()
+    private var isKeepingUnavailable = true
     private var isChoosingMorePhotos = false
     private var areImagesLoaded = false
     private var loadJob: Job? = null
     private val images = mutableListOf<ImageItem>()
     private val dbBl = KeyValueBl(this)
     private lateinit var adapter: SelectableImageRecyclerViewAdapter
+    private lateinit var gridLayoutManager: GridLayoutManager
+    private lateinit var noImagesMessage: View
     private lateinit var imageCountTextView: TextView
     private lateinit var btnMorePhotos: Button
     private lateinit var btnSelectAll: Button
@@ -66,6 +74,7 @@ class SettingsActivity : BaseActivity() {
         findViewById<View>(R.id.settingsRoot).addSafeInsetsToPadding()
 
         imageCountTextView = findViewById(R.id.recyclerViewTitle)
+        noImagesMessage = findViewById(R.id.noImagesMessage)
         btnMorePhotos = findViewById(R.id.btnMorePhotos)
         btnMorePhotos.setOnClickListener {
             isChoosingMorePhotos = true
@@ -87,7 +96,8 @@ class SettingsActivity : BaseActivity() {
 
         muteVideos.isChecked = dbBl.getMuteVideos()
         playVideosToEnd.isChecked = dbBl.getPlayVideosToEnd()
-        recyclerView.layoutManager = GridLayoutManager(this, columnCount(resources.configuration.screenWidthDp))
+        gridLayoutManager = GridLayoutManager(this, columnCount(resources.configuration.screenWidthDp))
+        recyclerView.layoutManager = gridLayoutManager
         recyclerView.adapter = adapter
         edittextSeconds.hint = KeyValueBl.DEFAULT_SECONDS_PER_IMAGE.toString()
         edittextSeconds.setText(dbBl.getSecondsPerImage().toString())
@@ -95,6 +105,7 @@ class SettingsActivity : BaseActivity() {
         if (savedInstanceState != null) {
             selectedIds = savedInstanceState.getLongArray(STATE_SELECTED_IDS)?.toSet()
             knownIds = savedInstanceState.getLongArray(STATE_KNOWN_IDS)?.toSet() ?: emptySet()
+            isKeepingUnavailable = savedInstanceState.getBoolean(STATE_KEEPING_UNAVAILABLE)
             isChoosingMorePhotos = savedInstanceState.getBoolean(STATE_CHOOSING_MORE_PHOTOS)
         }
         loadAllImages()
@@ -123,7 +134,8 @@ class SettingsActivity : BaseActivity() {
             if (!areImagesLoaded) {
                 return@setOnClickListener
             }
-            val selectedUriList = images.filter { it.isSelected }.map { it.uri.toString() }
+            val selectedUriList = images.filter { it.isSelected }.map { it.uri.toString() } +
+                if (isKeepingUnavailable) unavailableUris else emptySet()
             if (selectedUriList.isEmpty()) {
                 okDialogBox(getString(R.string.no_images_selected_title),
                     getString(R.string.no_images_selected_message))
@@ -140,6 +152,12 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    // photos may have been added or deleted while the user was in another app
+    override fun onRestart() {
+        super.onRestart()
+        loadAllImages()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // ids and not URIs, to stay far below the size limit of the saved state
@@ -147,6 +165,7 @@ class SettingsActivity : BaseActivity() {
         if (!hasFullMediaAccess()) {
             outState.putLongArray(STATE_KNOWN_IDS, knownIds.toLongArray())
         }
+        outState.putBoolean(STATE_KEEPING_UNAVAILABLE, isKeepingUnavailable)
         outState.putBoolean(STATE_CHOOSING_MORE_PHOTOS, isChoosingMorePhotos)
     }
 
@@ -157,6 +176,7 @@ class SettingsActivity : BaseActivity() {
     private fun updateSelectionUi() {
         val selectedImageCount = selectedIds?.size ?: 0
         imageCountTextView.text = getString(R.string.select_images, selectedImageCount)
+        noImagesMessage.isVisible = images.isEmpty()
         btnSelectAll.visibility = if (images.isEmpty()) View.INVISIBLE else View.VISIBLE
         btnSelectAll.setText(if (areAllSelected()) R.string.deselect_all else R.string.select_all)
     }
@@ -181,16 +201,19 @@ class SettingsActivity : BaseActivity() {
             )
             selectedIds = newSelection
             knownIds = ids
+            unavailableUris = savedUris - uris.map { it.toString() }.toSet()
             if (isDoneChoosing) {
                 isChoosingMorePhotos = false
             }
 
+            val scrollPosition = if (images.isEmpty()) null else gridLayoutManager.onSaveInstanceState()
             adapter.notifyItemRangeRemoved(0, images.size)
             images.clear()
             items.mapTo(images) {
                 ImageItem(it.uri, ContentUris.parseId(it.uri) in newSelection, it.videoDurationMs)
             }
             adapter.notifyItemRangeInserted(0, images.size)
+            scrollPosition?.let { gridLayoutManager.onRestoreInstanceState(it) }
             areImagesLoaded = true
             updateSelectionUi()
         }
@@ -211,6 +234,9 @@ class SettingsActivity : BaseActivity() {
     private fun toggleAll() {
         val isSelected = !areAllSelected()
         images.forEach { it.isSelected = isSelected }
+        if (!isSelected) {
+            isKeepingUnavailable = false
+        }
         selectedIds = if (isSelected) images.map { ContentUris.parseId(it.uri) }.toSet() else emptySet()
         adapter.notifyItemRangeChanged(0, images.size)
         updateSelectionUi()

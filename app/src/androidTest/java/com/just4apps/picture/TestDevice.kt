@@ -47,7 +47,7 @@ class TestDevice : ExternalResource() {
 
     fun addPhotos(count: Int): List<Uri> = List(count) { addPhoto() }
 
-    private fun addPhoto(): Uri {
+    fun addPhoto(isReadable: Boolean = true): Uri {
         val name = "picture_frame_test_${System.nanoTime()}.png"
         val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -57,11 +57,16 @@ class TestDevice : ExternalResource() {
             }
             context.contentResolver.insert(collection, values)!!.also { uri ->
                 context.contentResolver.openOutputStream(uri)!!.use {
-                    Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+                    if (isReadable) {
+                        Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+                    } else {
+                        it.write(ByteArray(1_000) { 1 })
+                    }
                 }
             }
         } else {
-            // the app can't write to the gallery on these versions, but the shell can. The entry is enough.
+            // the app can't write to the gallery on these versions, but the shell can. The entry is enough,
+            // without a file the photo is never readable.
             val path = "/sdcard/Pictures/$name"
             shell("content insert --uri $collection --bind _data:s:$path --bind mime_type:s:image/png")
             findByPath(collection, path)
@@ -122,6 +127,7 @@ class TestDevice : ExternalResource() {
         dal.delete(KeyValueBl.SECONDS_PER_IMAGE_KEY)
         dal.delete(KeyValueBl.MUTE_VIDEOS_KEY)
         dal.delete(KeyValueBl.PLAY_VIDEOS_TO_END_KEY)
+        dal.delete(KeyValueBl.PERMISSION_DENIED_KEY)
     }
 
     fun shell(command: String) {

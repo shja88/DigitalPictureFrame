@@ -12,6 +12,7 @@
     <!-- %1$d: position of the photo, %2$d: number of photos -->
     <string name="photo_position">Photo %1$d of %2$d</string>
     <string name="video_position">Video %1$d of %2$d</string>
+    <string name="photo_unreadable">This photo can\'t be shown</string>
     <string name="video_unplayable">This video can\'t be played</string>
 
     <!-- Settings -->
@@ -23,6 +24,7 @@
     <string name="select_images">Select Photos and Videos (Selected %1$d):</string>
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
+    <string name="no_images_found">No photos or videos found.</string>
     <string name="choose_more_photos">Choose more photos and videos</string>
     <string name="save">Save</string>
     <string name="no_images_selected_title">Nothing selected</string>

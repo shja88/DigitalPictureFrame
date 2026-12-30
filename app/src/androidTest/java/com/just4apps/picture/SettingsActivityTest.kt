@@ -30,9 +30,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.rule.GrantPermissionRule
 import com.just4apps.picture.shared.utils.mediaPermissions
+import org.hamcrest.Matchers.not
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,6 +55,76 @@ class SettingsActivityTest {
         openSettings()
 
         assertSelectedCount(2)
+    }
+
+    // the app may only hide its own photos, which needs Android 11
+    @Test
+    @SdkSuppress(minSdkVersion = 30)
+    fun unavailablePhoto_staysSaved() {
+        val photos = device.addPhotos(2)
+        save(photos)
+        device.setTrashed(photos[0], true)
+        val scenario = openSettings()
+        assertSelectedCount(1)
+        // what a rotation does
+        scenario.recreate()
+        waitForImages(scenario)
+
+        onView(withId(R.id.btnSave)).perform(click())
+
+        waitUntil("the screen closes") { scenario.state == Lifecycle.State.DESTROYED }
+        assertEquals(photos.map { it.toString() }.toSet(), device.settings.getImagesUriList().toSet())
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 30)
+    fun unavailablePhoto_isRemoved_byDeselectAll() {
+        val photos = device.addPhotos(2)
+        save(photos)
+        device.setTrashed(photos[0], true)
+        val scenario = openSettings()
+        if (imageCount(scenario) > 1) {
+            onView(withId(R.id.btnSelectAll)).perform(click())
+        }
+        onView(withId(R.id.btnSelectAll)).check(matches(withText(R.string.deselect_all))).perform(click())
+        // what a rotation does
+        scenario.recreate()
+        waitForImages(scenario)
+
+        toggleNewestPhoto(scenario)
+        onView(withId(R.id.btnSave)).perform(click())
+
+        waitUntil("the screen closes") { scenario.state == Lifecycle.State.DESTROYED }
+        assertEquals(listOf(photos[1].toString()), device.settings.getImagesUriList())
+    }
+
+    @Test
+    fun returningToTheScreen_showsNewPhotos_andKeepsTheSelection() {
+        device.addPhotos(1)
+        val scenario = openSettings()
+        toggleNewestPhoto(scenario)
+        val count = imageCount(scenario)
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        device.addPhotos(1)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+
+        waitUntil("the new photo is shown") { imageCount(scenario) == count + 1 }
+        assertSelectedCount(1)
+    }
+
+    @Test
+    fun emptyGallery_showsAMessage() {
+        val scenario = openSettings()
+        assumeTrue("The device has photos", imageCount(scenario) == 0)
+        onView(withId(R.id.noImagesMessage)).check(matches(isDisplayed()))
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        device.addPhotos(1)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+
+        waitUntil("the photo is shown") { imageCount(scenario) == 1 }
+        onView(withId(R.id.noImagesMessage)).check(matches(not(isDisplayed())))
     }
 
     @Test

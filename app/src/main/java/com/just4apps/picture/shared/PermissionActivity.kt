@@ -41,7 +41,11 @@ class PermissionActivity : BaseActivity() {
             Log.i("just4apps_com_${this::class.simpleName}", "Permission Granted")
         } else {
             Log.w("just4apps_com_${this::class.simpleName}", "Permission Denied")
-            if (ActivityCompat.shouldShowRequestPermissionRationale(this, mediaPermissions().first())) {
+            // Android answers false after a final denial, but also if the prompt was closed without an answer
+            val canAskAgain = ActivityCompat.shouldShowRequestPermissionRationale(this, mediaPermissions().first())
+                || !dbBl.getPermissionDenied()
+            dbBl.setPermissionDenied(true)
+            if (canAskAgain) {
                 okDialogBox(getString(R.string.permission_denied_title),
                     getString(R.string.permission_denied_message))
             } else {

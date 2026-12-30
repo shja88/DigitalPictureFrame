@@ -65,6 +65,19 @@ class PermissionFlowTest {
         waitUntil("Settings is open") { resumedActivity() is SettingsActivity }
     }
 
+    // on older versions, Back doesn't close the prompt
+    @Test
+    @SdkSuppress(minSdkVersion = 30)
+    fun closingThePrompt_canBeRetried() {
+        requestAccess()
+        val prompt = By.res(Pattern.compile(".*:id/permission_deny_button"))
+        assertNotNull(uiDevice.wait(Until.findObject(prompt), TIMEOUT_MS))
+        uiDevice.pressBack()
+
+        assertTrue(uiDevice.wait(Until.gone(prompt), TIMEOUT_MS))
+        onView(withText(R.string.permission_denied_message)).inRoot(isDialog()).check(matches(isDisplayed()))
+    }
+
     @Test
     fun denyingForGood_offersTheSystemSettings() {
         requestAccess()
